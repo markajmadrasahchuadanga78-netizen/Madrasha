@@ -368,11 +368,14 @@ body::before{background:radial-gradient(circle at 0% 0%,rgba(22,185,143,.14),tra
 </style>
 <style>
 @media screen{
-html{background:#ffffff!important}html body{background:transparent!important}
-html body::before{content:""!important;display:block!important;position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(rgba(194,100,6,.2) 1px,transparent 1.5px) 0 0/8px 8px,#ffffff!important}
-html[data-theme=dark]{background:#1a1408!important}
-html[data-theme=dark] body::before{background:radial-gradient(rgba(251,191,36,.28) 1.3px,transparent 1.8px) 0 0/8px 8px,#1a1408!important}
+html:not([data-theme=dark]),html:not([data-theme=dark]) body{background:#fff!important}
+html:not([data-theme=dark]) body::before{display:none!important}
 }
+#backBtn{position:absolute;top:calc(100% + 10px);width:42px;height:42px;font-size:24px;line-height:1;background:#0a5e50;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+body.hasBack #view{padding-top:60px}
+body:has(#demoBar) #backBtn{top:calc(100% + 48px)}
+#backBtn[hidden]{display:none}
+.topbar .brand{margin-right:auto;min-width:0}
 </style>
 </head>
 <body>
@@ -380,6 +383,7 @@ html[data-theme=dark] body::before{background:radial-gradient(rgba(251,191,36,.2
 <script>(function(){var s=document.getElementById('splash'),t=Date.now();function h(){var w=Math.max(0,300-(Date.now()-t));setTimeout(function(){s.className='out';setTimeout(function(){s.remove()},600)},w)}if(document.readyState==='complete')h();else addEventListener('load',h);setTimeout(function(){if(s.parentNode)s.remove()},5000)})()</script>
 <div class="app">
 <header class="topbar">
+  <button class="iconbtn" id="backBtn" onclick="location.hash='home'" title="বের হন" aria-label="বের হন" hidden>←</button>
   <div class="brand"><img class="madrasa-logo" id="logoTop" src="" alt="লোগো"><div style="min-width:0"><strong id="brandName"></strong><small>মাদরাসা শিক্ষা পরিবার</small></div></div>
   <div class="top-actions"><button class="iconbtn syncp" id="syncp" onclick="syncTap()" hidden></button><button class="iconbtn" id="thm" onclick="theme()" title="থিম">🌙</button><button class="iconbtn" onclick="location.hash='notice'" title="নোটিশ">📢</button><button class="iconbtn menu-trigger" onclick="toggleMenu()" aria-label="মেনু">☰</button></div>
 </header>
@@ -564,7 +568,7 @@ const ngForm=k=>k==='exam'?'negExam':'negDaily';
 async function ngPdf(){const k=NGT,rows=ngList(k).map(x=>ngRow(k,x.data));if(!rows.length)return alert('এখনো কোনো নেগরানী যোগ করা হয়নি');
  try{pgShow(await tableBuild({title:k==='exam'?'পরীক্ষার নেগরানী':'দৈনিক নেগরানী',cols:ngCols(k).map((h,i)=>({h,w:i===4?3:i===(k==='exam'?0:2)?2:1.4})),rows,signs:['নাযেমে তালিমাত','মুহতামিম'],file:(k==='exam'?'পরীক্ষার':'দৈনিক')+'-নেগরানী.pdf'}))}catch(e){alert('PDF তৈরি হয়নি: '+e.message)}}
 function grpHome(){
- const G=[['কোরআন ও হাদিস',['quran','hadith']],['পড়াশোনা',['student','class','attendance','routine']],['পরীক্ষা',['result','admit','negran']],['উস্তাদ',['teacher','tatt','hadiya','biodata']],['অফিস ও হিসাব',['notice','fees','acct','about']]];
+ const G=[['কোরআন ও হাদিস',['quran','hadith']],['উস্তাদ',['teacher','tatt','hadiya','biodata']],['পড়াশোনা',['student','class','attendance','routine']],['পরীক্ষা',['result','admit','negran']],['অফিস ও হিসাব',['notice','fees','acct','about']]];
  return G.map(([h,k])=>`<h3 style="margin:18px 2px 10px;font-size:15px">${h}</h3><div class="services">${k.map(id=>{const p=P.find(z=>z[0]===id);return p?`<div class="service" onclick="location.hash='${id}'"><div class="big">${p[2]}</div><strong>${p[1]}</strong></div>`:''}).join('')}</div>`).join('')
 }
 const R={
@@ -2137,5 +2141,6 @@ function scan(){document.querySelectorAll('img[src^="https://drive.google.com/th
  if(q.size){clearTimeout(t);t=setTimeout(run,100)}}
 new MutationObserver(scan).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['src']});scan()})();
 </script>
+<script>(function(){function u(){var h=['','#','#home'].includes(location.hash);document.getElementById('backBtn').hidden=h;document.body.classList.toggle('hasBack',!h)}addEventListener('hashchange',u);u()})()</script>
 </body>
 </html>
