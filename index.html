@@ -395,10 +395,8 @@ body::before{background:radial-gradient(circle at 0% 0%,rgba(22,185,143,.14),tra
 <div id="frm"></div>
 <nav class="bnav" id="bnav"></nav>
 <script>
-/* তথ্য থাকে গুগল সীটে। এই অ্যাপ শুধু পাসওয়ার্ড দিয়ে পড়ে ও দেখায়। ঠিকানা DEFAULT_API তে */
-/* পরে Apps Script ওয়েব অ্যাপ URL পেলে নিচের '' এর ভেতরে বসালেই সবার জন্য চালু হবে */
-const DEFAULT_API='';
-let API=String(localStorage.mzk_api||DEFAULT_API||'').trim();if(/[?&]demo=1/.test(location.search))try{localStorage.mzk_demo='1'}catch(e){}
+/* তথ্য থাকে গুগল সীটে। এই অ্যাপ শুধু পাসওয়ার্ড দিয়ে পড়ে ও দেখায়। ওয়েব অ্যাপ URL কোডে থাকে না — প্রতিটি ডিভাইসে একবার দিলে সেখানেই সেভ থাকে */
+let API=String(localStorage.mzk_api||'').trim();if(/[?&]demo=1/.test(location.search))try{localStorage.mzk_demo='1'}catch(e){}
 const DEMO=localStorage.mzk_demo==='1',$=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
@@ -1673,7 +1671,17 @@ function feeEd(sid){
  ed(t,rec?rec.id:'',{fixed:e?{sid,exam:key}:{sid,month:key},title:(e?'পরীক্ষার ফি':'মাসিক বেতন')+' — '+s.data.name,pre:{date:TODAY()}});window.PENDMSG={sid,t,key}}
 
 /* ===== সেটিং: ওয়েব অ্যাপ URL (শুধু এই ব্রাউজারে সেভ থাকে) ও পাসওয়ার্ড ===== */
-function showSetup(){$('#view').innerHTML=`<div class="content-card" style="max-width:420px;margin:30px auto;text-align:center"><img class="about-logo" style="margin:0 auto 12px" src="${logo()}" alt=""><h3 style="margin:0 0 4px">${esc(ST.name||DEF.name)}</h3><p class="page-sub" style="margin:0 0 14px">শুধু মাদরাসার অফিসিয়াল ব্যবহারের জন্য</p><p style="line-height:1.8;margin:0 0 10px">এটি মাদরাসার অফিসিয়াল ব্যবস্থাপনা সিস্টেম। শুধু অনুমোদিত ব্যবহারকারীরা প্রবেশ করতে পারবেন। সিস্টেম এখনো চালু হয়নি।</p><p><button class="primary" onclick="demoOn()">👁 ডেমো দেখুন</button></p><p><small style="color:var(--muted)">নমুনা তথ্যে পুরো সিস্টেম ঘুরে দেখুন</small></p><p><small><a href="#" onclick="setUp();return false" style="color:var(--muted)">⚙ অ্যাডমিন</a></small></p></div>`}
+function showSetup(){$('#view').innerHTML=`<div class="content-card" style="max-width:420px;margin:30px auto;text-align:center"><img class="about-logo" style="margin:0 auto 12px" src="${logo()}" alt=""><h3 style="margin:0 0 4px">${esc(ST.name||DEF.name)}</h3><p class="page-sub" style="margin:0 0 14px">শুধু মাদরাসার অফিসিয়াল ব্যবহারের জন্য</p><p style="line-height:1.8;margin:0 0 10px">এটি মাদরাসার অফিসিয়াল ব্যবস্থাপনা সিস্টেম। শুধু অনুমোদিত ব্যবহারকারীরা প্রবেশ করতে পারবেন। এই ডিভাইস এখনো সংযুক্ত হয়নি।</p><div class="field"><input id="fs_u" type="url" placeholder="ওয়েব অ্যাপ URL পেস্ট করুন (…/exec)" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')connectUrl()"></div><p><button class="primary" onclick="connectUrl()">🔗 সংযুক্ত করুন</button></p><p class="msg" id="fs_m"></p><p><small style="color:var(--muted)">URL শুধু এই ডিভাইসে সেভ থাকবে</small></p><p><button class="secondary" onclick="demoOn()">👁 ডেমো দেখুন</button></p><p><small style="color:var(--muted)">নমুনা তথ্যে পুরো সিস্টেম ঘুরে দেখুন</small></p></div>`}
+const URL_RE=/^https:\/\/script\.google\.com\/(a\/)?(macros\/)?.+\/exec$/;
+async function connectUrl(){
+  const u=($('#fs_u').value||'').trim(),m=$('#fs_m');
+  if(!URL_RE.test(u)){m.textContent='URL ঠিক নয় — https://script.google.com/…/exec এর মতো হতে হবে';return}
+  m.textContent='যাচাই হচ্ছে…';
+  try{const j=await(await fetch(u,{cache:'no-store'})).json();if(!j.ok)throw 0}
+  catch(e){m.textContent='সংযোগ হয়নি। ইন্টারনেট, URL ও Deploy এর "Who has access: Anyone" পরীক্ষা করুন।';return}
+  try{localStorage.mzk_api=u}catch(e){m.textContent='এই ব্রাউজারে সেভ করা যাচ্ছে না (প্রাইভেট মোড বন্ধ করুন)';return}
+  location.reload()
+}
 function setUp(){
  openFrm(`<h3>⚙ সেটিং</h3><div class="field"><label>ওয়েব অ্যাপ URL (শুধু এই ব্রাউজারে সেভ থাকবে)</label><input id="su_u" value="${esc(API)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></div>${live()&&!DEMO?'<div class="field"><label>নতুন পাসওয়ার্ড (বদলাতে চাইলে লিখুন, না চাইলে ফাঁকা রাখুন)</label><input id="su_p" type="password" autocomplete="new-password"></div>':''}${DEMO?'<div class="warn">এখন ডেমো মোড চালু — নমুনা তথ্য এই ব্রাউজারেই সেভ হচ্ছে, গুগল সীটে নয়।</div>':''}<div class="fbtn"><button class="primary" onclick="suSave()">💾 সেভ করুন</button><button class="secondary" onclick="frmClose()">বাতিল</button>${DEMO?'':'<button class="secondary" onclick="demoOn()">👁 ডেমো দেখুন</button>'}${DEMO?'<button class="secondary" onclick="demoOff()">ডেমো মোড বন্ধ</button><button class="secondary" onclick="demoReset()">নমুনা তথ্য রিসেট</button>':''}</div><p class="msg" id="frm_m"></p>`)}
 async function suSave(){

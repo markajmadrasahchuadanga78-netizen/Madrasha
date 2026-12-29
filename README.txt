@@ -6,9 +6,10 @@
 5. Deploy > New deployment > Web app। Execute as: Me। Who has access: Anyone। Deploy করুন।
 6. /exec দিয়ে শেষ হওয়া URL কপি করুন।
 
-ধাপ ২ — অ্যাপে URL বসানো
-index.html এ খুঁজুন:  const DEFAULT_API='';
-দুই উদ্ধৃতি চিহ্নের ভেতরে URL বসিয়ে সেভ করুন।
+ধাপ ২ — অ্যাপে URL দেওয়া
+কোডে কোথাও URL বসাতে হবে না।
+ইন্সটল করার পর অ্যাপ খুলে URL পেস্ট করে "সংযুক্ত করুন" চাপুন।
+প্রতিটি ডিভাইসে একবার দিতে হবে; URL শুধু ওই ডিভাইসেই থাকে।
 
 ধাপ ৩ — GitHub
 1. নতুন Public repository তৈরি করুন।
