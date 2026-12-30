@@ -501,7 +501,7 @@ const DONBODY='আল্লাহ তাআলার অশেষ রহমত�
 const nrow=(x,e)=>{const d=x.data,k=NKIND[d.kind],ap=!!k,dn=d.kind==='অনুদান',nr=dn?String(d.to||'').split(/\n\s*\n/).filter(s=>s.trim()).length:0,
  who=dn?(nr>1?' · প্রাপক '+bn(nr)+' জন':(d.to?' · '+esc(String(d.to).split(/\n|,/)[0]):'')):(d.kind==='আবেদন'&&d.signer?' · '+esc(d.signer):''),
  clamp=ap?'display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;':'';
- return `<div class="notice"><div class="ni">${k?k[1]:'📌'}</div><div style="min-width:0;flex:1"><strong>${esc(d.title)}${ap?` <span class="tag">${k[0]}</span>`:''}</strong><small>${esc(d.date)}${!ap&&d.ref?' · স্মারক নং '+esc(d.ref):''}${who}${!ap&&d.to?' · '+esc(d.to):''}</small><p style="font-size:13px;margin:4px 0 0;white-space:pre-line;${clamp}">${esc(d.body)}</p><div class="eb" style="flex-wrap:wrap;margin-top:9px"><button class="primary" style="padding:6px 13px;font-size:12.5px" onclick="noticeDown('${x.id}')">⬇ PDF</button><button class="secondary" onclick="noticeShow('${x.id}')">👁 দেখুন / প্রিন্ট</button>${e?`<button class="secondary" onclick="ed('notice','${x.id}')">✏️</button><button class="secondary" onclick="dl('notice','${x.id}')">🗑</button>`:''}</div></div></div>`};
+ return `<div class="notice"><div class="ni">${k?k[1]:'📌'}</div><div style="min-width:0;flex:1"><strong>${esc(d.title)}${ap?` <span class="tag">${k[0]}</span>`:''}</strong><small>${esc(/^\d{4}-\d\d-\d\d$/.test(d.date)?fmtD(d.date):d.date)}${!ap&&d.ref?' · স্মারক নং '+esc(d.ref):''}${who}${!ap&&d.to?' · '+esc(d.to):''}</small><p style="font-size:13px;margin:4px 0 0;white-space:pre-line;${clamp}">${esc(d.body)}</p><div class="eb" style="flex-wrap:wrap;margin-top:9px"><button class="primary" style="padding:6px 13px;font-size:12.5px" onclick="noticeDown('${x.id}')">⬇ PDF</button><button class="secondary" onclick="noticeShow('${x.id}')">👁 দেখুন / প্রিন্ট</button>${e?`<button class="secondary" onclick="ed('notice','${x.id}')">✏️</button><button class="secondary" onclick="dl('notice','${x.id}')">🗑</button>`:''}</div></div></div>`};
 function prep(){
  const s=(DB&&DB.settings&&DB.settings[0]&&DB.settings[0].data)||{};
  ST={...DEF};Object.keys(s).forEach(k=>{if(s[k])ST[k]=s[k]});ST.name=MNAME;ST.shortName=MSHORT;
@@ -2234,5 +2234,21 @@ function scan(){document.querySelectorAll('img[src^="https://drive.google.com/th
 new MutationObserver(scan).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['src']});scan()})();
 </script>
 <script>(function(){function u(){var h=['','#','#home'].includes(location.hash);document.getElementById('backBtn').hidden=h;document.body.classList.toggle('hasBack',!h)}addEventListener('hashchange',u);u()})()</script>
+<style>
+input[type=date]{color:transparent!important;background-repeat:no-repeat!important;background-position:12px center!important;min-height:44px}
+input[type=date]::-webkit-datetime-edit{opacity:0}
+</style>
+<script>
+// তারিখের ঘরে সবসময় দিন-মাস-সাল দেখায় (ভেতরের মান আগের মতোই থাকে)
+(function(){
+ function paint(){document.querySelectorAll('input[type=date]').forEach(e=>{
+  const v=e.value,dark=document.documentElement.dataset.theme==='dark',k=v+dark;if(e.dataset.dmy===k)return;e.dataset.dmy=k;
+  const t=v?v.split('-').reverse().join('-').replace(/\d/g,c=>'০১২৩৪৫৬৭৮৯'[c]):'দিন-মাস-সাল';
+  const svg="<svg xmlns='http://www.w3.org/2000/svg' width='130' height='24'><text x='0' y='17' font-family='sans-serif' font-size='15' fill='"+(dark?'#eee':'#1c2b27')+"'>"+t+"</text></svg>";
+  e.style.backgroundImage='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'")'})}
+ addEventListener('input',paint,true);addEventListener('change',paint,true);setInterval(paint,300);
+ addEventListener('click',e=>{if(e.target.matches&&e.target.matches('input[type=date]'))try{e.target.showPicker()}catch(_){}});
+})();
+</script>
 </body>
 </html>
