@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>প্রশ্নপত্র তৈরি (A4)</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e7e9ec;font-family:'Tiro Bangla',sans-serif;color:#111}
+#app{display:flex;gap:12px;padding:12px;align-items:flex-start}
+#editor{width:400px;flex:none;font-size:14px}
+.box{background:#fff;border-radius:8px;padding:10px;margin-bottom:10px;box-shadow:0 1px 3px #0002}
+label{display:block;margin:6px 0 2px;font-weight:600}
+input,textarea,select{width:100%;font:inherit;font-size:16px;padding:6px;border:1px solid #bbb;border-radius:5px;font-family:'Tiro Bangla','Traditional Arabic','Amiri',serif}
+textarea{resize:vertical}
+button{font:inherit;padding:6px 10px;border:1px solid #888;border-radius:5px;background:#f5f5f5;cursor:pointer}
+button.main{background:#14532d;color:#fff;border-color:#14532d}
+.row{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.row>*{flex:1}.row>button{flex:none}
+.part{display:grid;grid-template-columns:1fr 60px 34px;gap:4px;margin-top:5px}
+#tools{position:sticky;top:0;z-index:2}
+#preview{flex:1;min-width:0;overflow:auto}
+#paper{width:210mm;min-height:297mm;padding:10mm;background:#fff;margin:0 auto;box-shadow:0 2px 10px #0004;font-size:var(--fs,13pt)}
+#paper[data-lang=ur]{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu','Tiro Bangla',serif;line-height:1.95}
+#paper[data-lang=ar]{font-family:'Traditional Arabic','Amiri','Tiro Bangla',serif;line-height:1.7}
+#paper[data-lang=bn]{font-family:'Tiro Bangla','Traditional Arabic','Amiri',serif;line-height:1.7}
+.ar{font-family:'Traditional Arabic','Amiri',serif;unicode-bidi:isolate;direction:rtl}
+.ur{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;unicode-bidi:isolate;direction:rtl}
+.bn{font-family:'Tiro Bangla',serif;unicode-bidi:isolate;direction:ltr}
+.center{text-align:center}
+.h1{font-size:1.25em;font-weight:700}.h2{font-size:1.2em;font-weight:700}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+hr{border:0;border-top:1.5px solid #000;margin:4px 0}
+.qh{font-weight:700;font-size:1.15em;margin-top:8px}
+.line{display:flex;gap:6mm;break-inside:avoid;align-items:flex-start}
+.line .txt{flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
+.line .mk{width:10mm;text-align:center;flex:none}
+.qh{break-after:avoid}
+@media(max-width:900px){#app{flex-direction:column}#editor,#preview{width:100%}}
+@page{size:A4;margin:10mm}
+@media print{
+ body{background:#fff}#editor{display:none}#app{display:block;padding:0}#preview{overflow:visible}
+ #paper{width:auto;min-height:0;padding:0;margin:0;box-shadow:none;zoom:1!important}
+}
+
+/* নতুন ডিজাইন */
+body{background:#eef2ef}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#14532d,#1f7a47);color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header b{font-size:17px}
+header button{background:#fff;color:#14532d;border:0;font-weight:700}
+#app{padding-bottom:20px}
+.box,details.box{border-radius:12px;border:1px solid #dde5df;box-shadow:0 2px 8px #14532d12;padding:12px}
+summary{font-weight:700;cursor:pointer;color:#14532d;padding:2px 0}
+input,textarea,select{border-color:#cfd8d2;border-radius:8px;padding:9px}
+input:focus,textarea:focus,select:focus{outline:2px solid #1f7a47;border-color:transparent}
+button{border-radius:8px;border-color:#cfd8d2;background:#fff;min-height:38px}
+button.main{background:#14532d}
+button.add{width:100%;border:1.5px dashed #1f7a47;color:#14532d;font-weight:600}
+.qcard{border-left:5px solid #1f7a47}
+.pcard{background:#f6f9f7;border-radius:10px;padding:8px;margin-top:8px}
+.pcard textarea{field-sizing:content;min-height:70px}
+.pfoot{display:flex;gap:6px;align-items:center;margin-top:6px}
+.pfoot input{width:80px;text-align:center}
+.pfoot .sp{flex:1}
+.del{color:#b91c1c}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400}.chk input{width:auto}
+#sum{font-weight:600;color:#14532d;margin-top:4px}
+#paper.frame{border:3px double #222;padding:8mm}
+#tabs{display:none}
+@media(max-width:900px){
+ #app{display:block;padding-bottom:80px}
+ #preview{display:none}
+ body.view #preview{display:block}body.view #editor{display:none}
+ #tabs{display:flex;position:fixed;bottom:0;left:0;right:0;gap:8px;padding:8px;background:#fff;box-shadow:0 -2px 10px #0002;z-index:6}
+ #tabs button{flex:1;min-height:46px;font-weight:700}
+ #tabs button.on{background:#14532d;color:#fff}
+}
+@media print{
+ header,#tabs{display:none!important}
+ body{background:#fff}#app{padding:0}#preview{display:block!important}#editor{display:none!important}
+ #paper.frame{border:3px double #222;padding:6mm;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+}
+.txt>div{white-space:pre-wrap}
+.line .txt{white-space:normal}
+#paper .big{font-size:1.75em;font-weight:700}
+#paper .sub{font-size:1.1em}
+#paper[data-lang=bn] .part-l{padding-left:10mm}
+#paper[data-lang=bn] .qh{font-size:1em}
+#paper[data-lang=ar] .part-l,#paper[data-lang=ur] .part-l{align-items:flex-end}
+.foot{font-size:1.4em;margin-top:8mm}
+#modes{display:flex;gap:6px;padding:8px 12px;background:#fff;box-shadow:0 1px 4px #0001}
+#modes button{flex:1;font-weight:700;padding:6px 4px}
+#modes button.on{background:#14532d;color:#fff;border-color:#14532d}
+.mxonly{display:none}body[data-mode=mx] .mxonly{display:block}
+body:not([data-mode=mx]) .pfoot button:not(.del){display:none}
+@media print{#modes{display:none!important}}
+</style>
+</head>
+<body>
+<header><b>📝 প্রশ্নপত্র তৈরি</b><span style="display:flex;gap:6px"><button id="pdfbtn" onclick="downloadPdf()">⬇ PDF ডাউনলোড</button><button onclick="window.print()">🖨 প্রিন্ট</button></span></header>
+<div id="modes">
+ <button data-m="bn">বাংলা</button><button data-m="ar">العربية</button><button data-m="ur">اردو</button><button data-m="mx">বাংলা + আরবি</button>
+</div>
+<div id="app">
+<div id="editor">
+ <div class="box">
+  <div class="mxonly"><label style="margin-top:0">পৃষ্ঠার ধরন</label>
+  <select data-k="lang"><option value="bn">বাম থেকে ডানে (বাংলা প্রশ্ন, ভেতরে আরবি)</option><option value="ar">ডান থেকে বামে (আরবি প্রশ্ন, ভেতরে বাংলা)</option></select></div>
+  <label>লেখার সাইজ: <span id="fsv"></span>pt</label><input type="range" min="9" max="18" step="0.5" data-k="fs">
+  <label class="chk"><input type="checkbox" id="frame"> চারপাশে বর্ডার</label>
+  <div id="pages"></div><div id="sum"></div>
+ </div>
+ <details class="box" open>
+  <summary>🏫 প্রশ্নের উপরের অংশ (মাদরাসার নাম, বিষয়, সময়)</summary>
+  <label>শিরোনাম</label><input data-k="title" dir="auto">
+  <label>মাদরাসার নাম ও ঠিকানা</label><input data-k="school" dir="auto">
+  <label>আলাদা ঠিকানা (বাংলায়)</label><input data-k="addr" dir="auto">
+  <label>মারহালা / জামাত</label><input data-k="cls" dir="auto">
+  <label>বিষয়</label><input data-k="subject" dir="auto">
+  <label>কিতাব</label><input data-k="book" dir="auto">
+  <label>পূর্ণমান</label><input data-k="total" dir="auto">
+  <label>বিশেষ নোট</label><input data-k="note" dir="auto">
+  <label>সময়</label><input data-k="time" dir="auto">
+  <label>নির্দেশনা</label><input data-k="inst" dir="auto">
+  <label>নিচের লেখা (দোয়া)</label><input data-k="foot" dir="auto">
+ </details>
+ <div id="qs"></div>
+ <div class="box">
+  <button class="add" onclick="addQ()">➕ নতুন সওয়াল যোগ করুন</button>
+  <div class="row">
+   <button onclick="backup()">💾 সেভ</button>
+   <button onclick="file.click()">📂 খুলুন</button>
+   <button onclick="blank()">📄 নতুন</button>
+   <input type="file" id="file" accept=".json" hidden>
+  </div>
+ </div>
+</div>
+<div id="preview"><div id="paper"></div></div>
+</div>
+<nav id="tabs"><button id="t0" class="on" onclick="tab(0)">✏️ লিখুন</button><button id="t1" onclick="tab(1)">👁 দেখুন</button></nav>
+<script>
+const KEY='proshno-v1';
+const LANG={bn:'bn',ar:'ar',ur:'ur',mx:'bn'};
+function fresh(m){
+ const lang=LANG[m];
+ return {mode:m,lang,fs:{bn:11.5,ar:12.5,ur:11.5,mx:12}[m],title:'',school:'',addr:'',cls:'',subject:'',book:'',total:'',note:'',time:'',inst:'',foot:'',
+  qs:[{h:{bn:'১নং প্রশ্নঃ',ar:'السؤال الأول :',ur:'سؤال اول'}[lang],m:'',x:'',s:'abc',p:[['','']]}]};
+}
+function load(m){
+ let v;try{v=JSON.parse(localStorage.getItem('proshno-all-'+m))}catch(e){}
+ return v&&v.qs?v:fresh(m);
+}
+let mode='bn';try{const v=localStorage.getItem('proshno-all-mode');if(v in LANG)mode=v}catch(e){}
+let d=load(mode);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function fmt(s){
+ let h=esc(s).replace(/\{([^{}]*)\}/g,'<span class="ar">$1</span>').replace(/&lt;(.*?)&gt;/g,'<span class="ur">$1</span>');
+ if(d.lang!=='bn')h=h.replace(/[\u0980-\u09FF\u0964]+(?:[ ,\-]+[\u0980-\u09FF\u0964]+)*[?!]?/g,'<span class="bn">$&</span>');
+ if(d.lang==='bn')h=h.split(/(<[^>]*>)/).map((t,i)=>i%2?t:t.replace(/[\u0600-\u06FF]+(?:[ \t]+[\u0600-\u06FF]+)*/g,'<span class="ar">$&</span>')).join('');
+ return h;
+}
+const letters={ur:['الف','ب','ج','د','ہ','و','ز','ح','ط','ی'],ar:['الألف','الباء','الجيم','الدال','الهاء','الواو','الزاي','الحاء','الطاء','الياء'],bn:['ক','খ','গ','ঘ','ঙ','চ','ছ','জ','ঝ','ঞ']};
+const num=n=>String(n).replace(/\d/g,c=>(d.lang==='bn'?'০১২৩৪৫৬৭৮৯':'٠١٢٣٤٥٦٧٨٩')[c]);
+const SETS={
+ alif:['ا','ب','ج','د','ه','و','ز','ح','ط','ي'],
+ alifu:['الف','ب','ج','د','ہ','و','ز','ح','ط','ی'],
+ alifa:['الألف','الباء','الجيم','الدال','الهاء','الواو','الزاي','الحاء','الطاء','الياء'],
+ kokho:['ক','খ','গ','ঘ','ঙ','চ','ছ','জ','ঝ','ঞ']};
+function label(s,i){
+ if(s==='none')return '';
+ const dg=z=>String(i+1).replace(/\d/g,c=>z[c]);
+ const v=s==='bnum'?dg('০১২৩৪৫৬৭৮৯'):s==='anum'?dg('٠١٢٣٤٥٦٧٨٩'):s==='num'?num(i+1):(SETS[s]||letters[d.lang])[i]||num(i+1);
+ return '('+v+') ';
+}
+function toNum(v){
+ return Number(String(v).replace(/[০-৯]/g,c=>c.charCodeAt(0)-0x9E6).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-0x660).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-0x6F0))||0;
+}
+// প্রতিটি লাইনের দিক আলাদা: বাংলা প্রশ্নে আরবি লাইন ডান থেকে, আরবি/উর্দুতে বাংলা লাইন বাম থেকে
+function block(t,lab=''){
+ return String(t).split('\n').map((l,i)=>{
+  const a=(l.match(/[\u0600-\u06FF]/g)||[]).length,b=(l.match(/[\u0980-\u09FF]/g)||[]).length;
+  const head=i?'':lab;
+  if(d.lang==='bn'&&a&&!b)return head+`<div class="ar" style="display:block">${fmt(l)}</div>`;
+  if(d.lang!=='bn'&&b&&!a)return `<div dir="ltr">${head}${fmt(l)}</div>`;
+  return `<div>${head}${fmt(l)||'<br>'}</div>`;
+ }).join('');
+}
+function render(){
+ const P=$('#paper');P.dataset.lang=d.lang;P.dir=d.lang==='bn'?'ltr':'rtl';P.lang=d.lang;
+ P.style.setProperty('--fs',d.fs+'pt');$('#fsv').textContent=d.fs;
+ const sp=(k,c='')=>d[k]?`<span class="${c}">${fmt(d[k])}</span>`:'';
+ const ln=(k,c='')=>d[k]?`<div class="center ${c}">${fmt(d[k])}</div>`:'';
+ let h;
+ if(d.lang==='bn')h=ln('title','h2')+ln('school','big')+ln('addr','sub')+`<div class="center sub">${[d.cls,d.subject].filter(Boolean).map(fmt).join(', &nbsp;')}</div>`+ln('book','sub')
+  +`<div class="meta sub">${sp('time')}${sp('note')}${sp('total')}</div>`;
+ else if(d.lang==='ar')h=ln('title')+ln('school','h2')+`<div class="center">${[d.cls,d.subject,d.book].filter(Boolean).map(fmt).join('، ')}</div>`
+  +`<div class="center">${[d.total,d.note,d.time].filter(Boolean).map(fmt).join(' ')}</div>`;
+ else h=ln('title','h1')+ln('school','h2')+`<div class="meta">${sp('cls')}${sp('subject')}${sp('book')}</div><div class="meta">${sp('total')}${sp('note')}${sp('time')}</div>`;
+ h+='<hr>'+ln('inst');
+ d.qs.forEach(q=>{
+  h+=`<div class="line qh"><div class="txt">${fmt(q.h)}</div><div class="mk">${fmt(q.m)}</div></div>`;
+  if(q.x)h+=`<div class="line"><div class="txt">${block(q.x)}</div><div class="mk"></div></div>`;
+  q.p.forEach((p,i)=>h+=`<div class="line part-l"><div class="txt">${block(p[0],label(q.s,i))}</div><div class="mk">${fmt(p[1])}</div></div>`);
+ });
+ h+=ln('foot','foot');
+ P.innerHTML=h;P.classList.toggle('frame',!!d.frame);fit();
+ $('#sum').textContent=d.qs.map((q,i)=>'সওয়াল '+(i+1)+': '+(toNum(q.m)||q.p.reduce((t,p)=>t+toNum(p[1]),0))).join(' · ');
+ try{localStorage.setItem('proshno-all-'+mode,JSON.stringify(d));localStorage.setItem('proshno-all-mode',mode)}catch(e){}
+}
+function fit(){
+ const P=$('#paper'),V=$('#preview'),hidden=!V.offsetWidth;
+ if(hidden)V.style.cssText='display:block;position:absolute;left:-9999px;width:800px';
+ P.style.zoom=1;
+ const n=Math.ceil((P.offsetHeight-4)/(297*96/25.4));
+ $('#pages').textContent=n>1?'⚠ প্রায় '+n+' পৃষ্ঠা হচ্ছে। এক পৃষ্ঠায় চাইলে সাইজ কমান।':'✓ এক পৃষ্ঠায় ধরেছে';
+ P.style.zoom=Math.min(1,V.clientWidth/P.offsetWidth);
+ if(hidden){V.style.cssText='';P.style.zoom=1}
+}
+function form(){
+ document.querySelectorAll('[data-k]').forEach(e=>e.value=d[e.dataset.k]??'');
+ $('#frame').checked=!!d.frame;
+ $('#qs').innerHTML=d.qs.map((q,i)=>`<div class="box qcard">
+  <div class="row" style="margin-top:0"><input dir="auto" data-q="${i}" data-f="h" value="${esc(q.h)}"><input style="flex:0 0 70px" placeholder="মোট মান" data-q="${i}" data-f="m" value="${esc(q.m)}"><button class="del" onclick="delQ(${i})" title="সওয়াল মুছুন">🗑</button></div>
+  <div class="row"><select data-q="${i}" data-f="s"><option value="abc">ক্রম: ভাষা অনুযায়ী (নিজে থেকে)</option><option value="alif">ا ، ب ، ج</option><option value="alifu">الف ، ب ، ج</option><option value="alifa">الألف ، الباء ، الجيم</option><option value="kokho">ক ، খ ، গ</option><option value="bnum">১ ، ২ ، ৩</option><option value="anum">١ ، ٢ ، ٣</option><option value="none">ক্রম ছাড়া</option></select></div>
+  <div class="pcard"><textarea dir="auto" placeholder="ইবারত / অনুচ্ছেদ (না থাকলে খালি রাখুন)" data-q="${i}" data-f="x">${esc(q.x)}</textarea></div>
+  ${q.p.map((p,j)=>`<div class="pcard"><textarea dir="auto" placeholder="এখানে প্রশ্ন লিখুন…" data-q="${i}" data-p="${j}" data-f="0">${esc(p[0])}</textarea>
+   <div class="pfoot"><input placeholder="মান" data-q="${i}" data-p="${j}" data-f="1" value="${esc(p[1])}">
+   <button onclick="font(this,'{','}')">আরবি ফন্ট</button><button onclick="font(this,'&lt;','&gt;')">উর্দু ফন্ট</button><span class="sp"></span>
+   <button class="del" onclick="delP(${i},${j})" title="প্রশ্ন মুছুন">✕</button></div></div>`).join('')}
+  <div class="row"><button class="add" onclick="addP(${i})">+ প্রশ্ন যোগ করুন</button></div></div>`).join('');
+ d.qs.forEach((q,i)=>$(`select[data-q="${i}"]`).value=q.s==='num'?(d.lang==='bn'?'bnum':'anum'):q.s);
+}
+function tab(v){document.body.classList.toggle('view',!!v);$('#t0').classList.toggle('on',!v);$('#t1').classList.toggle('on',!!v);scrollTo(0,0);if(v)fit()}
+function font(btn,a,b){last=btn.closest('.pcard').querySelector('textarea');wrap(a,b)}
+let last;
+document.addEventListener('focusin',e=>{if(e.target.matches('textarea,input[data-k],input[data-q]'))last=e.target});
+$('#editor').addEventListener('input',e=>{
+ const t=e.target,x=t.dataset;
+ if(x.k)d[x.k]=t.value;
+ else if(x.q!==undefined){const q=d.qs[x.q];if(x.p!==undefined)q.p[x.p][x.f]=t.value;else q[x.f]=t.value}
+ else return;
+ if(x.k==='lang')redo();else render();
+});
+function wrap(a,b){
+ if(!last||last.type==='range'||last.selectionStart===last.selectionEnd)return alert('আগে ঘরের ভেতরে শব্দটি সিলেক্ট করুন');
+ const s=last.selectionStart,e=last.selectionEnd,v=last.value;
+ last.value=v.slice(0,s)+a+v.slice(s,e)+b+v.slice(e);
+ last.dispatchEvent(new Event('input',{bubbles:true}));
+}
+$('#frame').onchange=e=>{d.frame=e.target.checked;render()};
+function redo(){
+ document.body.dataset.mode=mode;
+ document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+ form();
+ const dir=d.lang==='bn'?'ltr':'rtl';
+ document.querySelectorAll('#editor input:not([type=range]):not([type=checkbox]):not([type=file]),#editor textarea').forEach(e=>e.dir=mode==='mx'?'auto':dir);
+ render();
+}
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;d=load(mode);redo()});
+function addQ(){d.qs.push({h:{ur:'سؤال',ar:'السؤال',bn:num(d.qs.length+1)+'নং প্রশ্নঃ'}[d.lang],m:'',s:'abc',p:[['','']]});redo()}
+function delQ(i){if(confirm('সওয়ালটি মুছবেন?')){d.qs.splice(i,1);redo()}}
+function addP(i){d.qs[i].p.push(['','']);redo()}
+function delP(i,j){d.qs[i].p.splice(j,1);redo()}
+function blank(){
+ if(!confirm('এই ভাগের সব লেখা মুছে খালি করবেন?'))return;
+ d=fresh(mode);redo();
+}
+function backup(){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));
+ a.download='proshno-'+mode+'.json';a.click();
+}
+$('#file').onchange=async e=>{
+ try{const n=JSON.parse(await e.target.files[0].text());if(!Array.isArray(n.qs))throw 0;mode=n.mode in LANG?n.mode:(n.lang in LANG?n.lang:mode);d={...fresh(mode),...n,mode};redo()}
+ catch(x){alert('ফাইলটি পড়া যায়নি')}
+ e.target.value='';
+};
+addEventListener('resize',fit);
+addEventListener('beforeprint',()=>$('#paper').style.zoom=1);
+addEventListener('afterprint',fit);
+redo();
+// অ্যাপের সাথে সংযোগ
+window.getDoc=()=>JSON.parse(JSON.stringify(d));
+window.setDoc=x=>{mode=x.mode in LANG?x.mode:'bn';d={...fresh(mode),...x,mode};redo()};
+window.newDoc=x=>{d={...fresh(mode),...x};redo()};
+document.fonts.ready.then(fit);
+document.fonts.addEventListener('loadingdone',fit);
+// ---- সরাসরি PDF ডাউনলোড (A4) ----
+const b64=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob)});
+let fontCss;
+async function fonts(){
+ if(fontCss!==undefined)return fontCss;
+ try{
+  const link=document.querySelector('link[href*="fonts.googleapis"]');
+  let css=await (await fetch(link.href)).text();
+  const urls=[...new Set([...css.matchAll(/url\((https:[^)]+)\)/g)].map(m=>m[1]))];
+  await Promise.all(urls.map(async u=>{const data=await b64(await (await fetch(u)).blob());css=css.split(u).join(data)}));
+  return fontCss=css;
+ }catch(e){return ''}
+}
+function makePdf(pages){
+ const enc=new TextEncoder(),parts=[],off=[];let len=0;
+ const put=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length};
+ const obj=(n,head,stream)=>{off[n]=len;put(n+' 0 obj\n'+head);if(stream){put('\nstream\n');put(stream);put('\nendstream')}put('\nendobj\n')};
+ put('%PDF-1.4\n');
+ obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+ obj(2,'<</Type/Pages/Count '+pages.length+'/Kids['+pages.map((p,i)=>(3+i*3)+' 0 R').join(' ')+']>>');
+ pages.forEach((p,i)=>{
+  const n=3+i*3,c='q 595.28 0 0 841.89 0 0 cm /I Do Q';
+  obj(n,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I '+(n+2)+' 0 R>>>>/Contents '+(n+1)+' 0 R>>');
+  obj(n+1,'<</Length '+c.length+'>>',c);
+  obj(n+2,'<</Type/XObject/Subtype/Image/Width '+p.w+'/Height '+p.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+p.data.length+'>>',p.data);
+ });
+ const x=len,size=3+pages.length*3;
+ put('xref\n0 '+size+'\n0000000000 65535 f \n');
+ for(let n=1;n<size;n++)put(String(off[n]).padStart(10,'0')+' 00000 n \n');
+ put('trailer\n<</Size '+size+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');
+ return new Blob(parts,{type:'application/pdf'});
+}
+async function downloadPdf(){
+ const btn=$('#pdfbtn'),old=btn.textContent;btn.disabled=true;btn.textContent='⏳ তৈরি হচ্ছে…';
+ const box=document.createElement('div');
+ try{
+  const P=$('#paper').cloneNode(true);
+  P.style.zoom=1;P.style.margin=0;P.style.boxShadow='none';
+  box.style.cssText='position:absolute;left:-9999px;top:0';box.appendChild(P);document.body.appendChild(box);
+  await document.fonts.ready;
+  const W=P.offsetWidth,H=P.offsetHeight,A4=W*297/210,margin=W*10/210;
+  const top=P.getBoundingClientRect().top;
+  const breaks=[...P.querySelectorAll('.line:not(.qh),.foot')].map(e=>e.getBoundingClientRect().bottom-top);
+  const css=(await fonts())+[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style><![CDATA['+css+']]></style>'+new XMLSerializer().serializeToString(P)+'</div></foreignObject></svg>';
+  const img=new Image();
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  await img.decode();await new Promise(r=>setTimeout(r,300));
+  const S=2.5,pages=[];let y=0;
+  while(y<H-4){
+   const pad=y?margin:0,room=A4-pad-(y?margin:0);
+   let end=H;
+   if(H-y+pad>A4+2){const fit=breaks.filter(b=>b>y+50&&b<=y+room);end=fit.length?Math.max(...fit):y+room}
+   const c=document.createElement('canvas');c.width=Math.round(W*S);c.height=Math.round(A4*S);
+   const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+   const h=Math.min(end-y,A4-pad);
+   g.drawImage(img,0,y,W,h,0,pad*S,W*S,h*S);
+   const bin=atob(c.toDataURL('image/jpeg',0.93).split(',')[1]);
+   pages.push({w:c.width,h:c.height,data:Uint8Array.from(bin,ch=>ch.charCodeAt(0))});
+   y=end;
+  }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(makePdf(pages));a.download='proshno-'+mode+'.pdf';
+  document.body.appendChild(a);a.click();a.remove();
+ }catch(e){
+  alert('এই ব্রাউজারে সরাসরি ডাউনলোড হলো না। "প্রিন্ট" চেপে "Save as PDF" বেছে নিন।');
+ }finally{box.remove();btn.disabled=false;btn.textContent=old}
+}
+</script>
+</body>
+</html>

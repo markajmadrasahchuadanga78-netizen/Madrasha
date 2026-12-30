@@ -467,7 +467,8 @@ function loadAll(){
  LOADP=api('all').then(d=>{const ch=!DB||JSON.stringify(DB)!==JSON.stringify(d);DB=d;idb('set',d);prep();LOADP=null;return ch}).catch(e=>{LOADP=null;throw e});
  return LOADP
 }
-async function dbList(type,asc){const a=((DB&&DB[type])||[]).slice();return asc?a:a.reverse()}
+function ordT(a){const o=DB&&DB.torder&&DB.torder[0],ids=(o&&o.data.ids)||[],n=x=>{const i=ids.indexOf(x.id);return i<0?1e9:i};return a.slice().sort((x,y)=>n(x)-n(y))}
+async function dbList(type,asc){if(type==='teacher'){return ordT((DB&&DB.teacher)||[])}const a=((DB&&DB[type])||[]).slice();return asc?a:a.reverse()}
 /* অফলাইনে পাসওয়ার্ড যাচাইয়ের জন্য শুধু হ্যাশ এই ডিভাইসে থাকে */
 const pwHash=async(p,salt)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+p)))).map(x=>x.toString(16).padStart(2,'0')).join('');
 const saveTok=t=>{tok=t;localStorage.mzk_tok=t;sessionStorage.mzk_tok=t};
@@ -558,7 +559,7 @@ const CKART='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAmcAAAGzCAYAAABq9bC1A
  }
  requestAnimationFrame(sweep)})();
 
-const P=[['home','হোম','⌂'],['about','মাদরাসা পরিচিতি','🏫'],['quran','কোরআন শরীফ','📖'],['hadith','হাদিস','📜'],['notice','নোটিশ','📢'],['class','জামাত','📚'],['student','ছাত্র','🎓'],['attendance','হাজিরা','✅'],['teacher','শিক্ষকবৃন্দ','👳'],['tatt','শিক্ষক হাজিরা','🗓️'],['hadiya','শিক্ষক হাদিয়া','💰'],['biodata','শিক্ষকগণের বায়োডাটা','🪪'],['routine','ক্লাস রুটিন','📅'],['examrt','পরীক্ষার রুটিন','🗓️'],['negran','নেগরান','🛡️'],['result','পরীক্ষার ফলাফল','📊'],['admit','প্রবেশপত্র','🎫'],['fees','ফি ও বেতন','💳'],['acct','হিসাব','💼']];
+const P=[['home','হোম','⌂'],['about','মাদরাসা পরিচিতি','🏫'],['quran','কোরআন শরীফ','📖'],['hadith','হাদিস','📜'],['notice','নোটিশ','📢'],['class','জামাত','📚'],['student','ছাত্র','🎓'],['attendance','হাজিরা','✅'],['teacher','শিক্ষকবৃন্দ','👳'],['tatt','শিক্ষক হাজিরা','🗓️'],['hadiya','শিক্ষক হাদিয়া','💰'],['biodata','শিক্ষকগণের বায়োডাটা','🪪'],['routine','ক্লাস রুটিন','📅'],['examrt','পরীক্ষার রুটিন','🗓️'],['proshno','প্রশ্ন করুন','📝'],['negran','নেগরান','🛡️'],['result','পরীক্ষার ফলাফল','📊'],['admit','প্রবেশপত্র','🎫'],['fees','ফি ও বেতন','💳'],['acct','হিসাব','💼']];
 const NGD=['প্রতিদিন','শনিবার','রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার'];
 const ngList=k=>DBL('negran').filter(x=>x.data.kind===k).sort((a,b)=>k==='exam'?((a.data.date||'')+(a.data.time||'')).localeCompare((b.data.date||'')+(b.data.time||'')):NGD.indexOf(a.data.day)-NGD.indexOf(b.data.day));
 const ngCols=k=>k==='exam'?['পরীক্ষা','তারিখ','সময়','কক্ষ / হল','নেগরান উস্তাদ']:['দিন','সময়','দায়িত্ব','স্থান','নেগরান উস্তাদ'];
@@ -568,7 +569,7 @@ const ngForm=k=>k==='exam'?'negExam':'negDaily';
 async function ngPdf(){const k=NGT,rows=ngList(k).map(x=>ngRow(k,x.data));if(!rows.length)return alert('এখনো কোনো নেগরানী যোগ করা হয়নি');
  try{pgShow(await tableBuild({title:k==='exam'?'পরীক্ষার নেগরানী':'দৈনিক নেগরানী',cols:ngCols(k).map((h,i)=>({h,w:i===4?3:i===(k==='exam'?0:2)?2:1.4})),rows,signs:['নাযেমে তালিমাত','মুহতামিম'],file:(k==='exam'?'পরীক্ষার':'দৈনিক')+'-নেগরানী.pdf'}))}catch(e){alert('PDF তৈরি হয়নি: '+e.message)}}
 function grpHome(){
- const G=[['কোরআন ও হাদিস',['quran','hadith']],['উস্তাদ',['teacher','tatt','hadiya','biodata']],['পড়াশোনা',['student','class','attendance','routine']],['পরীক্ষা',['examrt','admit','result','negran']],['অফিস ও হিসাব',['notice','fees','acct','about']]];
+ const G=[['কোরআন ও হাদিস',['quran','hadith']],['উস্তাদ',['teacher','tatt','hadiya','biodata']],['পড়াশোনা',['student','class','attendance','routine']],['পরীক্ষা',['examrt','proshno','admit','result','negran']],['অফিস ও হিসাব',['notice','fees','acct','about']]];
  return G.map(([h,k])=>`<h3 style="margin:18px 2px 10px;font-size:15px">${h}</h3><div class="services">${k.map(id=>{const p=P.find(z=>z[0]===id);return p?`<div class="service" onclick="location.hash='${id}'"><div class="big">${p[2]}</div><strong>${p[1]}</strong></div>`:''}).join('')}</div>`).join('')
 }
 let XRC='';
@@ -608,7 +609,30 @@ function xbSave(){xbRead();
  if(XB.rows.some(r=>!r.data.date))return alert('সব দিনের তারিখ দিন');
  const keep=XB.rows.map(r=>r.id);
  runOps([...XB.rows.map(r=>({type:'examrt',id:r.id||'',data:{...r.data,title:XB.title,time:!r.id||XB.time!==XB.time0?XB.time:r.data.time}})),...XB.old.filter(id=>!keep.includes(id)).map(id=>({op:'del',type:'examrt',id}))],'রুটিন সেভ হয়েছে')}
+let TO=[];
+function toOpen(){TO=DBL('teacher').map(x=>({id:x.id,name:x.data.name}));toDraw()}
+function toMove(i,j){if(j<0||j>=TO.length||isNaN(j))return toDraw();const top=$('#frm').scrollTop;TO.splice(j,0,TO.splice(i,1)[0]);toDraw();$('#frm').scrollTop=top}
+function toDraw(){openFrm(`<h3>↕️ উস্তাদদের তারতিব</h3><p><small>তীর চাপুন, অথবা ক্রমিক নম্বর বদলে দিন</small></p>${TO.map((t,i)=>`<div style="display:flex;align-items:center;gap:8px;margin:8px 0"><input type="number" value="${i+1}" min="1" max="${TO.length}" style="width:64px;flex:none" onchange="toMove(${i},Math.min(TO.length,Math.max(1,+this.value))-1)"><span style="flex:1;min-width:0">${esc(t.name)}</span><button class="secondary" onclick="toMove(${i},${i-1})">▲</button><button class="secondary" onclick="toMove(${i},${i+1})">▼</button></div>`).join('')}<div class="fbtn"><button class="primary" onclick="runOps([{type:'torder',id:'main',data:{ids:TO.map(t=>t.id)}}],'তারতিব সেভ হয়েছে')">💾 সেভ করুন</button><button class="secondary" onclick="frmClose()">বাতিল</button></div>`)}
+const PF={year:'',exam:'',cls:''};let QP=null;
+const qpAll=()=>DBL('qpaper').slice().sort((a,b)=>(b.data.year||'').localeCompare(a.data.year||'')||(a.data.exam||'').localeCompare(b.data.exam||'')||(a.data.cls||'').localeCompare(b.data.cls||''));
+function qpOpen(id,copy){const r=id&&DBL('qpaper').find(x=>x.id===id),v=r?(copy?{...r.data,year:TODAY().slice(0,4)}:r.data):{year:PF.year||TODAY().slice(0,4),exam:PF.exam,cls:PF.cls},
+ inp=(i,lb,val,list)=>`<input id="${i}" placeholder="${lb}" aria-label="${lb}" value="${esc(val||'')}" ${list?`list="${i}_l"`:''} style="flex:1;min-width:90px;padding:8px">${list?`<datalist id="${i}_l">${[...new Set(list)].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`:''}`;
+ const o=document.createElement('div');o.id='qpo';o.style.cssText='position:fixed;inset:0;z-index:90;background:var(--card);display:flex;flex-direction:column';
+ o.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px"><button class="secondary" onclick="qpClose()">← বের হন</button>${inp('qp_c','জামাত',v.cls,DBL('class').map(x=>x.data.name))}${inp('qp_y','সাল',v.year,[])}${inp('qp_e','পরীক্ষা',v.exam,[...DBL('exam').map(x=>x.data.name),...qpAll().map(x=>x.data.exam)])}<button class="primary eb" onclick="qpSave()">${id&&!copy?'☁ আপডেট করুন':'☁ জমা দিন'}</button></div><iframe id="qpf" src="proshno.html" style="flex:1;border:0;width:100%"></iframe>`;
+ document.body.appendChild(o);
+ $('#qpf').onload=()=>{const w=$('#qpf').contentWindow;if(!w.setDoc){alert('proshno.html ফাইলটি পাওয়া যায়নি। GitHub-এ আপলোড করুন।');return}
+  r?w.setDoc(r.data.doc):w.newDoc({school:ST.name,cls:v.cls||'',title:v.exam||''});QP={id:copy?'':id||'',saved:JSON.stringify(w.getDoc())}}}
+function qpClose(){const w=$('#qpf').contentWindow;if(QP&&w.getDoc&&JSON.stringify(w.getDoc())!==QP.saved&&!confirm('লেখা জমা দেওয়া হয়নি। তবুও বের হবেন?'))return;$('#qpo').remove();QP=null}
+async function qpSave(){const cls=$('#qp_c').value.trim(),year=$('#qp_y').value.trim(),exam=$('#qp_e').value.trim();if(!QP)return;if(!cls||!year||!exam)return alert('জামাত, সাল ও পরীক্ষা লিখুন');
+ const doc=$('#qpf').contentWindow.getDoc(),id=QP.id||'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ await runOps([{type:'qpaper',id,data:{cls,year,exam,subject:doc.subject||doc.book||'',doc}}],'প্রশ্ন জমা হয়েছে');
+ if(DBL('qpaper').some(x=>x.id===id)){QP={id,saved:JSON.stringify(doc)};alert('প্রশ্ন জমা হয়েছে')}}
 const R={
+ async proshno(){const all=qpAll(),sel=(k,lb)=>`<select onchange="PF.${k}=this.value;go(1)" style="flex:1;min-width:100px;padding:10px"><option value="">${lb}</option>${[...new Set(all.map(x=>x.data[k]))].map(v=>`<option value="${esc(v)}" ${PF[k]===v?'selected':''}>${esc(k==='year'?bn(v):v)}</option>`).join('')}</select>`;
+  const l=all.filter(x=>['year','exam','cls'].every(k=>!PF[k]||x.data[k]===PF[k])),g={};l.forEach(x=>(g[bn(x.data.year)+' · '+x.data.exam+' · '+x.data.cls]??=[]).push(x));
+  return hd('প্রশ্ন করুন','জামাত, সাল ও পরীক্ষা অনুযায়ী প্রশ্নপত্র')+`<div style="display:flex;gap:8px;flex-wrap:wrap">${sel('year','সব সাল')}${sel('exam','সব পরীক্ষা')}${sel('cls','সব জামাত')}</div><p><button class="primary eb" onclick="qpOpen('')">➕ নতুন প্রশ্ন</button></p>`+
+  (l.length?Object.entries(g).map(([h,a])=>card(`<h3>${esc(h)}</h3>${a.map(x=>`<div class="notice" style="flex-wrap:wrap;gap:8px"><strong style="flex:1 1 100%;min-width:0">${esc(x.data.subject||'বিষয় লেখা নেই')}</strong><button class="secondary" onclick="qpOpen('${x.id}')">📄 দেখুন</button><div class="eb"><button class="secondary" onclick="qpOpen('${x.id}')">✏️ এডিট</button><button class="secondary" onclick="qpOpen('${x.id}',1)">📋 কপি</button><button class="secondary" onclick="dl('qpaper','${x.id}')">🗑</button></div></div>`).join('')}`)).join(''):card('<p>কোনো প্রশ্ন জমা নেই।</p>'))},
+
  async examrt(){const all=DBL('class');if(XRC&&!all.some(c=>c.id===XRC))XRC='';const{cl,l,ex}=xrData(),cell='border:1px solid var(--line);padding:8px 10px;text-align:center;min-width:104px',side='border:1px solid var(--line);padding:8px 10px;text-align:left;position:sticky;left:0;z-index:1;width:1%;font-weight:700';
   const tbl=t=>{const e=l.filter(x=>x.data.title===t),row=(h,f,b)=>`<tr><th style="${side}">${esc(h)}</th>${e.map(x=>`<td style="${cell}${b?';font-weight:700':''}">${f(x)}</td>`).join('')}</tr>`;
    return card(`<h3>${esc(t)}</h3><p class="eb"><button class="secondary" onclick="xbOpen(${esc(JSON.stringify(t))})">✏️ পুরো রুটিন বদলান</button></p><div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:13px">${row('তারিখ',x=>xrDt(x.data.date),1)}${row('বার',x=>xrWd(x.data.date))}${row('সময়',x=>esc(bn(x.data.time||'')))}${cl.map(c=>row(c.data.name,x=>esc(x.data['s_'+c.id]||''))).join('')}<tr><th style="${side}"></th>${e.map(x=>`<td style="${cell}"><div class="eb"><button class="secondary" onclick="ed('examrt','${x.id}')">✏️</button> <button class="secondary" onclick="dl('examrt','${x.id}')">🗑</button></div></td>`).join('')}</tr></table></div>`)};
@@ -654,7 +678,7 @@ const R={
  async biodata(){const ts=await dbList('teacher',1),has=x=>x.data.bio&&Object.keys(x.data.bio).length;
   const cards=ts.map(x=>`<div class="tc bdc" data-q="${esc([x.data.name,x.data.post,x.data.subject].join(' ').toLowerCase())}">${x.data.photo?`<img src="${esc(pu(x.data.photo))}" alt="">`:'<div class="ph"></div>'}<strong>${esc(x.data.name)}</strong><small>${esc(x.data.post||'')}</small><span class="tag" style="margin:6px auto 0;display:inline-block">${has(x)?'✓ তথ্য আছে':'তথ্য বাকি'}</span><div class="eb" style="flex-wrap:wrap;justify-content:center;margin-top:8px"><button class="primary" style="padding:6px 12px;font-size:12.5px" onclick="bioGo('${x.id}','d')">⬇ PDF</button><button class="secondary" onclick="bioGo('${x.id}','v')">👁</button><button class="secondary" onclick="bioEdit('${x.id}')">✏️ তথ্য</button></div></div>`).join('');
   return hd('শিক্ষকগণের বায়োডাটা','শিক্ষকবৃন্দ পাতার নাম, ছবি ও মোবাইল নিজে আসে। বাকি তথ্য লিখে PDF ডাউনলোড করুন।')+(ts.length?`<p style="margin:0 0 12px;display:flex;gap:10px;flex-wrap:wrap"><button class="primary" onclick="bioAll('d')">⬇ সবার বায়োডাটা (এক PDF)</button><button class="secondary" onclick="bioAll('v')">🖨 প্রিন্ট</button></p><input class="search" placeholder="নাম দিয়ে খুঁজুন…" oninput="bioQ(this.value)">`:'')+card(ts.length?`<div class="tgrid">${cards}</div>`:'<p style="margin:0;color:var(--muted)">আগে মেনু থেকে "শিক্ষকবৃন্দ" পাতায় গিয়ে শিক্ষক যোগ করুন।</p>')},
- async teacher(){const a=await dbList('teacher',1);return hd('শিক্ষকবৃন্দ','সম্মানিত শিক্ষক ও কর্মকর্তাদের পরিচিতি।')+addBar('teacher','➕ নতুন শিক্ষক')+card(a.length?`<div class="tgrid">${a.map(x=>`<div class="tc">${x.data.photo?`<img src="${esc(pu(x.data.photo))}" alt="">`:'<div class="ph"></div>'}<strong>${esc(x.data.name)}</strong><small>${esc(x.data.post)}</small><small>${esc(x.data.subject)}</small>${x.data.phone?`<small>📞 ${esc(x.data.phone)}</small>`:''}${eb('teacher',x.id)}</div>`).join('')}</div>`:none)},
+ async teacher(){const a=await dbList('teacher',1);return hd('শিক্ষকবৃন্দ','সম্মানিত শিক্ষক ও কর্মকর্তাদের পরিচিতি।')+addBar('teacher','➕ নতুন শিক্ষক')+(a.length>1?'<p class="eb"><button class="secondary" onclick="toOpen()">↕️ তারতিব সাজান</button></p>':'')+card(a.length?`<div class="tgrid">${a.map(x=>`<div class="tc">${x.data.photo?`<img src="${esc(pu(x.data.photo))}" alt="">`:'<div class="ph"></div>'}<strong>${esc(x.data.name)}</strong><small>${esc(x.data.post)}</small><small>${esc(x.data.subject)}</small>${x.data.phone?`<small>📞 ${esc(x.data.phone)}</small>`:''}${eb('teacher',x.id)}</div>`).join('')}</div>`:none)},
  async routine(){return pubRoutine()},
  async attendance(){
   const d={cl:await dbList('class',1),st:await dbList('student',1),at:await dbList('attendance',1)};AD=d;const{cl,st,at}=d,nm=cl.map(x=>x.data.name);
@@ -1167,7 +1191,7 @@ function fnDue(){
   (list.map(d=>`<div class="stu"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b>${esc(d.who)}</b> <span class="tag" ${d.k==='cr'?'style="background:rgba(229,72,61,.15);color:#e5483d"':''}>${KN[d.k]}</span><br><small style="color:var(--muted)">${fmtD(d.date)} · ${esc(d.cat)}${d.note?' · '+esc(d.note):''}</small></div><div style="text-align:right;white-space:nowrap"><b>${tk(d.amt)}</b><br><small style="color:${d.rem?'#e5483d':'#08704f'}">${d.rem?'বাকি '+tk(d.rem):'✓ পরিশোধিত'}</small></div></div><div class="fb" style="margin:8px 0"><i class="${d.k==='dr'?'gi':'ge'}" style="width:${d.amt?Math.min(100,d.paid*100/d.amt):0}%"></i></div><small style="color:var(--muted)">${d.k==='dr'?'আদায়':'পরিশোধ'} হয়েছে ${tk(d.paid)}</small>${eb('due',d.id)}</div>`).join('')||none),'🤝 তালিকা')+'<p class="page-sub" style="font-size:12px">আদায়/পরিশোধ হলে ✏️ চেপে "এ পর্যন্ত আদায়" ঘরে মোট টাকা বদলান, আর টাকা ঢুকলে/বের হলে "আয়-ব্যয় এন্ট্রি"-তেও যোগ করুন।</p>'}
 
 /* ===== সম্পাদনা ব্যবস্থা: যোগ, এডিট ও মোছা (সব তথ্য সংরক্ষণ হয় গুগল সীটে) ===== */
-function DBL(t){return(DB&&DB[t])||[]}
+function DBL(t){const a=(DB&&DB[t])||[];return t==='teacher'?ordT(a):a}
 const TODAY=()=>new Date().toLocaleDateString('en-CA');
 /* ===== স্বাক্ষরের ছবি: মুহতামিম ও নাযেমে তালিমাত (sign-muhtamim.png / sign-nazem.png) ===== */
 const SGF={d:'sign-muhtamim.png',n:'sign-nazem.png'},sgUrl=k=>pu(k==='d'?ST.dirSign:ST.nazemSign)||SGF[k];
